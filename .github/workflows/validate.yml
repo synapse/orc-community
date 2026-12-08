@@ -1,0 +1,34 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      # The community repo (the PR under test).
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: synapse/orc
+          # Track the app's current schemas (the CI must reject what the app would reject).
+          # Pin to a sha here if you want a fixed validator instead.
+          ref: main
+          path: orc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The validator is the app's own loader (scripts/validate-community.mjs in the orc repo).
+      # Electron and the rest of the dev dependencies are not needed to run it.
+      - name: Install the validator's runtime deps
+        working-directory: orc
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Validate the catalog
+        working-directory: orc
+        run: node scripts/validate-community.mjs "$GITHUB_WORKSPACE"
