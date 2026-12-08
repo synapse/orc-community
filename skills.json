@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "id": "subagent-driven-development",
+    "name": "Subagent-driven development",
+    "description": "Execute an implementation plan task by task: fresh context per task, verify each task with evidence, keep a rulings ledger, one broad review at the end. Use when you have a plan with mostly independent tasks and acceptance criteria.",
+    "icon": "layers",
+    "color": "indigo",
+    "instructionsFile": "subagent-driven-development.md"
+  },
+  {
+    "id": "dispatching-parallel-agents",
+    "name": "Dispatching parallel agents",
+    "description": "Split work with no shared state into independent problem domains and self-contained work packages, dispatch them concurrently, then merge and verify the whole. Use for 2+ independent bugs, tasks or questions.",
+    "icon": "split",
+    "color": "cyan",
+    "instructionsFile": "dispatching-parallel-agents.md"
+  },
+  {
+    "id": "brainstorming",
+    "name": "Brainstorming",
+    "description": "Explore intent before building: investigate the codebase, lay out 2-3 approaches with trade-offs, recommend one, and write a design doc with explicit assumptions and open questions for human approval.",
+    "icon": "lightbulb",
+    "color": "purple",
+    "instructionsFile": "brainstorming.md"
+  },
+  {
+    "id": "skill-creator",
+    "name": "Skill creator",
+    "description": "Create or improve agent-skill instruction files: sharp 'Use when...' trigger descriptions, concise imperative bodies, self-contained content, and a fire/no-fire trigger test.",
+    "icon": "sparkles",
+    "color": "amber",
+    "instructionsFile": "skill-creator.md"
+  },
+  {
+    "id": "mcp-builder",
+    "name": "MCP builder",
+    "description": "Build high-quality MCP servers: research the service API, design an agent-friendly tool surface (discoverable names, concise descriptions, focused results, actionable errors), implement with FastMCP or the MCP SDK, and test every tool.",
+    "icon": "blocks",
+    "color": "emerald",
+    "instructionsFile": "mcp-builder.md"
+  }
+]

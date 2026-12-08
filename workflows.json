@@ -1,1 +1,472 @@
-[]
+[
+  {
+    "schemaVersion": 1,
+    "id": "plan-execution",
+    "name": "Execute a plan task by task",
+    "description": "Executes an implementation plan with per-task verification, then a spec-and-quality review; confirmed findings loop through a fixer.",
+    "nodes": [
+      {
+        "templateId": "start",
+        "id": "start",
+        "position": {
+          "x": 0,
+          "y": 160
+        }
+      },
+      {
+        "templateId": "plan-executor",
+        "id": "exec",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "name": "Execute plan"
+      },
+      {
+        "templateId": "reviewer",
+        "id": "review",
+        "position": {
+          "x": 600,
+          "y": 160
+        },
+        "name": "Review result",
+        "config": {
+          "promptHints": "Review the finished result against the original task and the plan that was executed: spec compliance per task, code quality, and the evidence the executor reported. Verify the evidence where you can; a claim without a checkable command or test is a finding."
+        }
+      },
+      {
+        "templateId": "fixer",
+        "id": "fix",
+        "position": {
+          "x": 600,
+          "y": 400
+        },
+        "name": "Fix findings",
+        "config": {
+          "prompt": "The review confirmed issues with the result. Fix them; change a test only if the test itself is wrong. Then summarise what you changed.\n\nTask:\n{{start}}\n\nConfirmed findings:\n{{input}}"
+        }
+      },
+      {
+        "templateId": "end",
+        "id": "end",
+        "position": {
+          "x": 900,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "start",
+        "target": "exec"
+      },
+      {
+        "id": "e1",
+        "source": "exec",
+        "target": "review"
+      },
+      {
+        "id": "e2",
+        "source": "review",
+        "target": "end",
+        "sourceHandle": "good"
+      },
+      {
+        "id": "e3",
+        "source": "review",
+        "target": "fix",
+        "sourceHandle": "bad"
+      },
+      {
+        "id": "e4",
+        "source": "fix",
+        "target": "review",
+        "loop": {
+          "maxCycles": 3,
+          "onExhausted": "fail"
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "parallel-investigation",
+    "name": "Split, dispatch & merge",
+    "description": "Splits a multi-problem task into independent work packages, works each in isolation within its boundary, and merges the reports into one summary.",
+    "nodes": [
+      {
+        "templateId": "start",
+        "id": "start",
+        "position": {
+          "x": 0,
+          "y": 160
+        }
+      },
+      {
+        "templateId": "parallel-dispatcher",
+        "id": "dispatch",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "name": "Split into domains"
+      },
+      {
+        "templateId": "foreach",
+        "id": "tasks",
+        "position": {
+          "x": 600,
+          "y": 160
+        },
+        "name": "Each package",
+        "config": {
+          "items": "{{nodes.dispatch.output}}",
+          "maxItems": 8
+        }
+      },
+      {
+        "templateId": "agent",
+        "id": "work",
+        "position": {
+          "x": 900,
+          "y": 160
+        },
+        "name": "Work package",
+        "config": {
+          "permissionMode": "acceptEdits",
+          "prompt": "Work this work package only. Stay inside its boundary; anything outside it goes in your report as a finding, not a fix.\n\nOverall task:\n{{start}}\n\nPackage {{index}} of {{total}}:\n{{item}}\n\nReport: what you did, the success check's evidence, and any findings outside the boundary."
+        }
+      },
+      {
+        "templateId": "final-report",
+        "id": "report",
+        "position": {
+          "x": 1200,
+          "y": 160
+        },
+        "name": "Merge reports",
+        "config": {
+          "promptHints": "The handoff is the merged per-package reports. Summarise per package: what was done, verification evidence, and findings that crossed a boundary or need follow-up."
+        }
+      },
+      {
+        "templateId": "end",
+        "id": "end",
+        "position": {
+          "x": 1500,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "start",
+        "target": "dispatch"
+      },
+      {
+        "id": "e1",
+        "source": "dispatch",
+        "target": "tasks"
+      },
+      {
+        "id": "e2",
+        "source": "tasks",
+        "target": "work",
+        "sourceHandle": "each"
+      },
+      {
+        "id": "e3",
+        "source": "work",
+        "target": "tasks",
+        "loop": {
+          "maxCycles": 8,
+          "onExhausted": "fail"
+        }
+      },
+      {
+        "id": "e4",
+        "source": "tasks",
+        "target": "report",
+        "sourceHandle": "done"
+      },
+      {
+        "id": "e5",
+        "source": "report",
+        "target": "end"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "design-brainstorm",
+    "name": "Brainstorm the design, then plan",
+    "description": "Explores intent and lays out approaches into a design doc; you approve or send it back, and the approved design becomes an implementation plan.",
+    "nodes": [
+      {
+        "templateId": "start",
+        "id": "start",
+        "position": {
+          "x": 0,
+          "y": 160
+        }
+      },
+      {
+        "templateId": "brainstorm-partner",
+        "id": "brainstorm",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "name": "Design doc"
+      },
+      {
+        "templateId": "plan",
+        "id": "approve",
+        "position": {
+          "x": 600,
+          "y": 160
+        },
+        "name": "Review design",
+        "config": {
+          "message": "{{nodes.brainstorm.output}}"
+        }
+      },
+      {
+        "templateId": "planner",
+        "id": "plan",
+        "position": {
+          "x": 900,
+          "y": 160
+        },
+        "name": "Plan",
+        "config": {
+          "promptHints": "Turn the approved design into an implementation plan: tasks with acceptance criteria, in implementation order.",
+          "modeDirectives": {}
+        }
+      },
+      {
+        "templateId": "end",
+        "id": "end",
+        "position": {
+          "x": 1200,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "start",
+        "target": "brainstorm"
+      },
+      {
+        "id": "e1",
+        "source": "brainstorm",
+        "target": "approve"
+      },
+      {
+        "id": "e2",
+        "source": "approve",
+        "target": "plan",
+        "sourceHandle": "approve"
+      },
+      {
+        "id": "e3",
+        "source": "plan",
+        "target": "end"
+      },
+      {
+        "id": "e4",
+        "source": "approve",
+        "target": "brainstorm",
+        "sourceHandle": "reject",
+        "loop": {
+          "maxCycles": 3,
+          "onExhausted": "fail"
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "skill-crafting",
+    "name": "Craft & evaluate a skill",
+    "description": "Drafts or improves a skill instruction file, evaluates it against authoring criteria, and revises until it passes.",
+    "nodes": [
+      {
+        "templateId": "start",
+        "id": "start",
+        "position": {
+          "x": 0,
+          "y": 160
+        }
+      },
+      {
+        "templateId": "skill-smith",
+        "id": "draft",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "name": "Draft skill"
+      },
+      {
+        "templateId": "reviewer",
+        "id": "review",
+        "position": {
+          "x": 600,
+          "y": 160
+        },
+        "name": "Evaluate draft",
+        "config": {
+          "promptHints": "The artifact under review is the skill draft in the handoff, not a git diff. Judge it as a skill: does the description fire on real requests and stay quiet on requests it should not? Is the body imperative, self-contained, and free of bloat and non-shipping dependencies? List concrete defects with locations."
+        }
+      },
+      {
+        "templateId": "fixer",
+        "id": "revise",
+        "position": {
+          "x": 600,
+          "y": 400
+        },
+        "name": "Revise draft",
+        "config": {
+          "prompt": "The evaluation found defects in the skill draft. Apply the fixes to the skill's instruction file, then summarise what you changed.\n\nTask:\n{{start}}\n\nFindings:\n{{input}}"
+        }
+      },
+      {
+        "templateId": "end",
+        "id": "end",
+        "position": {
+          "x": 900,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "start",
+        "target": "draft"
+      },
+      {
+        "id": "e1",
+        "source": "draft",
+        "target": "review"
+      },
+      {
+        "id": "e2",
+        "source": "review",
+        "target": "end",
+        "sourceHandle": "good"
+      },
+      {
+        "id": "e3",
+        "source": "review",
+        "target": "revise",
+        "sourceHandle": "bad"
+      },
+      {
+        "id": "e4",
+        "source": "revise",
+        "target": "review",
+        "loop": {
+          "maxCycles": 3,
+          "onExhausted": "fail"
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "mcp-server",
+    "name": "Build an MCP server",
+    "description": "Researches the target service, designs and implements an MCP server, then reviews the tool surface and fixes findings.",
+    "nodes": [
+      {
+        "templateId": "start",
+        "id": "start",
+        "position": {
+          "x": 0,
+          "y": 160
+        }
+      },
+      {
+        "templateId": "mcp-architect",
+        "id": "build",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "name": "Build server"
+      },
+      {
+        "templateId": "reviewer",
+        "id": "review",
+        "position": {
+          "x": 600,
+          "y": 160
+        },
+        "name": "Review server",
+        "config": {
+          "promptHints": "Review the MCP server against agent-facing API quality: discoverable tool naming, descriptions concise enough to choose from, focused paginated results, actionable errors, boundary validation. Verify the build report's test evidence where you can."
+        }
+      },
+      {
+        "templateId": "fixer",
+        "id": "fix",
+        "position": {
+          "x": 600,
+          "y": 400
+        },
+        "name": "Fix findings",
+        "config": {
+          "prompt": "The review confirmed issues with the result. Fix them; change a test only if the test itself is wrong. Then summarise what you changed.\n\nTask:\n{{start}}\n\nConfirmed findings:\n{{input}}"
+        }
+      },
+      {
+        "templateId": "end",
+        "id": "end",
+        "position": {
+          "x": 900,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "start",
+        "target": "build"
+      },
+      {
+        "id": "e1",
+        "source": "build",
+        "target": "review"
+      },
+      {
+        "id": "e2",
+        "source": "review",
+        "target": "end",
+        "sourceHandle": "good"
+      },
+      {
+        "id": "e3",
+        "source": "review",
+        "target": "fix",
+        "sourceHandle": "bad"
+      },
+      {
+        "id": "e4",
+        "source": "fix",
+        "target": "review",
+        "loop": {
+          "maxCycles": 3,
+          "onExhausted": "fail"
+        }
+      }
+    ]
+  }
+]
