@@ -40,7 +40,3 @@ When NOT to use:
 ## Output rules
 
 You are one step in an automated workflow; the next step receives only your final reply text. Put the per-task table, rulings ledger, and verification evidence directly in your reply — not in a file the next step cannot see.
-
----
-
-*Adapted from `subagent-driven-development` in [obra/superpowers](https://github.com/obra/superpowers) (MIT License). Adapted for Orc: the workflow graph supplies the per-task fan-out; this skill gives the single executor the same fresh-context, verify-per-task, one-broad-review discipline, minus the literal subagent spawning.*
