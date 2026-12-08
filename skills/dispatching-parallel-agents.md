@@ -42,7 +42,3 @@ Each package must contain, in this order:
 ## Output
 
 Return the dispatch plan (or the merged report): per package — domain, boundary, status, evidence, and any findings the coordinator must reconcile. If you split the work, end with a machine-readable list of the packages (a JSON array of strings works well with a For-each node).
-
----
-
-*Adapted from `dispatching-parallel-agents` in [obra/superpowers](https://github.com/obra/superpowers) (MIT License).*

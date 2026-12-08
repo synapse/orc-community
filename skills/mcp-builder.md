@@ -46,7 +46,3 @@ When NOT to use:
 ## Output
 
 The server implementation (files in the project), plus a report: tools implemented, the test evidence (inspector or client runs, including the error-path results), and known gaps.
-
----
-
-*Adapted from `mcp-builder` in [anthropics/skills](https://github.com/anthropics/skills) (Apache License 2.0; see that repository's third-party notices).*

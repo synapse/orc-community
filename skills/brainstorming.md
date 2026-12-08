@@ -43,7 +43,3 @@ Only what the investigation cannot answer becomes a question — and you cannot 
 ## Output
 
 Return the complete design document in your reply — the workflow's approval gate shows it to the user, and that gate is where open questions get resolved. End with these sections in order: **Approaches considered**, **Chosen approach**, **Open questions**, **Assumptions**.
-
----
-
-*Adapted from `brainstorming` in [obra/superpowers](https://github.com/obra/superpowers) (MIT License). Adapted for Orc's one-shot agent runs: interactive clarification becomes explicit assumptions and open questions for the approval gate.*

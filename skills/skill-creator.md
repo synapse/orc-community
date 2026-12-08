@@ -48,7 +48,3 @@ When NOT to use:
 ## Output
 
 The skill file's full content (or the improved version) in your reply, plus: the file path it belongs at, the trigger test results (which requests fire it, which must not), and what you cut.
-
----
-
-*Adapted from `skill-creator` in [anthropics/skills](https://github.com/anthropics/skills) (Apache License 2.0; see that repository's third-party notices). Adapted for Orc: no bundled scripts — all guidance is self-contained, matching the community catalog's plain-Markdown skill format.*
